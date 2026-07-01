@@ -15,5 +15,6 @@ CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-opus-4-8")
 SAMPLE_RATE = 16000
 LOW_CONFIDENCE_THRESHOLD = float(os.getenv("LOW_CONFIDENCE_THRESHOLD", "0.6"))
 TTS_RATE = int(os.getenv("TTS_RATE", "175"))
+TTS_VOICE_ID = os.getenv("TTS_VOICE_ID") or None
 
 SESSIONS_DIR.mkdir(parents=True, exist_ok=True)

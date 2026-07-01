@@ -34,7 +34,11 @@ session).
   (ex. Azure Pronunciation Assessment), non inclus ici pour rester gratuit et 100% local sur cette
   partie.
 - La qualité de la voix de synthèse dépend des voix installées sur ton système d'exploitation
-  (meilleure en général sur Windows/Mac qu'avec `espeak` sur Linux).
+  (meilleure en général sur Windows/Mac qu'avec `espeak` sur Linux). L'écran d'accueil propose un
+  menu déroulant "Voix d'Ava" (avec un bouton "🔊 Tester la voix") pour choisir la meilleure voix
+  anglaise disponible sur ta machine. Si aucune voix ne te convient, va dans **Windows > Paramètres
+  > Heure et langue > Voix** (ou **Accessibilité > Synthèse vocale** selon la version) pour ajouter
+  gratuitement une voix anglaise (ex. "English (United States)"), puis relance l'application.
 - Cet environnement de développement (sandbox distante) n'a pas de micro/haut-parleur : l'app n'a
   donc pas pu être testée en conditions réelles ici. Teste-la sur ta machine avec un vrai micro
   avant de considérer que tout fonctionne.

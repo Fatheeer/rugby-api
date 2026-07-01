@@ -1,7 +1,7 @@
 import os
 import threading
 import tkinter as tk
-from tkinter import messagebox
+from tkinter import messagebox, ttk
 
 from . import config
 from .audio_io import Recorder
@@ -10,7 +10,7 @@ from .session import SessionRecorder, Turn
 from .stt import SpeechToText
 from .teacher import Teacher
 from .topics import TOPICS, get_topic
-from .tts import TextToSpeech
+from .tts import TextToSpeech, list_voices, pick_default_voice_id
 
 DURATIONS = [30, 45, 60]
 
@@ -24,7 +24,7 @@ class CoachApp(tk.Tk):
 
         self.teacher = None
         self.stt = None
-        self.tts = TextToSpeech(rate=config.TTS_RATE)
+        self.tts = None
         self.recorder = Recorder(samplerate=config.SAMPLE_RATE)
         self.session = None
 
@@ -65,9 +65,10 @@ class CoachApp(tk.Tk):
 
         return True
 
-    def start_session(self, topic_id: str, duration_minutes: int, user_context: str):
+    def start_session(self, topic_id: str, duration_minutes: int, user_context: str, voice_id: str = None):
         if not self._ensure_backend():
             return
+        self.tts = TextToSpeech(rate=config.TTS_RATE, voice_id=voice_id or config.TTS_VOICE_ID)
         topic = get_topic(topic_id)
         self.session = SessionRecorder(topic_id, duration_minutes, config.SESSIONS_DIR)
         self._clear_container()
@@ -126,6 +127,39 @@ class SetupFrame(tk.Frame):
                 dur_frame, text=f"{duration} min", variable=self.duration_var, value=duration
             ).pack(side="left", padx=(0, 16))
 
+        tk.Label(self, text="3. Voix d'Ava :", font=("Helvetica", 12, "bold")).pack(anchor="w")
+        voice_frame = tk.Frame(self)
+        voice_frame.pack(fill="x", pady=(4, 16))
+
+        self.voices = list_voices()
+        default_voice_id = config.TTS_VOICE_ID or pick_default_voice_id(self.voices)
+        if self.voices:
+            names = [v["name"] for v in self.voices]
+            default_name = next(
+                (v["name"] for v in self.voices if v["id"] == default_voice_id), names[0]
+            )
+        else:
+            names = ["(voix par défaut du système)"]
+            default_name = names[0]
+
+        self.voice_var = tk.StringVar(value=default_name)
+        ttk.Combobox(
+            voice_frame, textvariable=self.voice_var, values=names, state="readonly", width=42
+        ).pack(side="left")
+        tk.Button(voice_frame, text="🔊 Tester la voix", command=self._test_voice).pack(
+            side="left", padx=(8, 0)
+        )
+        if not self.voices:
+            tk.Label(
+                self,
+                text=(
+                    "Aucune voix détectée sur ce système. Si le son ne fonctionne pas, vérifie "
+                    "l'installation de la synthèse vocale (voir README)."
+                ),
+                fg="#b34700",
+                wraplength=640,
+            ).pack(anchor="w", pady=(0, 12))
+
         tk.Button(
             self,
             text="Commencer la séance 🎤",
@@ -157,11 +191,24 @@ class SetupFrame(tk.Frame):
             self.context_label.pack_forget()
             self.context_text.pack_forget()
 
+    def _selected_voice_id(self):
+        name = self.voice_var.get()
+        for voice in self.voices:
+            if voice["name"] == name:
+                return voice["id"]
+        return None
+
+    def _test_voice(self):
+        voice_id = self._selected_voice_id()
+        tester = TextToSpeech(rate=config.TTS_RATE, voice_id=voice_id)
+        tester.speak("Hello! This is how I sound. Nice to meet you.")
+
     def _start(self):
         topic_id = self.topic_var.get()
         duration = self.duration_var.get()
         context = self.context_text.get("1.0", "end").strip()
-        self.app.start_session(topic_id, duration, context)
+        voice_id = self._selected_voice_id()
+        self.app.start_session(topic_id, duration, context, voice_id)
 
 
 class SessionFrame(tk.Frame):

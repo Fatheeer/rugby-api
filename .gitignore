@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+vosk-model/
+_vosk_model.zip
+sessions/*.json
+sessions/*.md
+sessions/_tmp_*.wav
+!sessions/.gitkeep
